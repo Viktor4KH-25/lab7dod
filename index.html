@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>ЛР7 — Додаткове завдання (jQuery AJAX)</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h2 {
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 8px 14px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .center {
+            text-align: center;
+            color: gray;
+        }
+        .error {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Додаткове завдання ЛР7 — AJAX таблиця</h2>
+
+<div>
+    <button id="loadData">Оновити дані</button>
+    <button id="sortName">Сортувати за name</button>
+    <button id="sortAff">Сортувати за affiliation</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Affiliation</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        <tr>
+            <td colspan="2" class="center">
+                Натисніть «Оновити дані»
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+let tableData = [];
+
+function renderTable(data) {
+    const tbody = $("#tableBody");
+    tbody.empty();
+
+    if (!data || data.length === 0) {
+        tbody.append(
+            "<tr><td colspan='2' class='center'>Немає даних</td></tr>"
+        );
+        return;
+    }
+
+    data.forEach(item => {
+        tbody.append(`
+            <tr>
+                <td>${item.name ?? ""}</td>
+                <td>${item.affiliation ?? ""}</td>
+            </tr>
+        `);
+    });
+}
+
+$("#loadData").on("click", function () {
+    $("#tableBody").html(
+        "<tr><td colspan='2' class='center'>Завантаження...</td></tr>"
+    );
+
+    $.ajax({
+        url: "https://api.allorigins.win/raw?url=http://lab.vntu.org/api-server/lab7.php",
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+            tableData = data;
+            renderTable(tableData);
+        },
+        error: function () {
+            $("#tableBody").html(
+                "<tr><td colspan='2' class='error'>Помилка отримання даних</td></tr>"
+            );
+        }
+    });
+});
+
+$("#sortName").on("click", function () {
+    if (tableData.length === 0) return;
+
+    const sorted = [...tableData].sort((a, b) =>
+        (a.name || "").localeCompare(b.name || "")
+    );
+
+    renderTable(sorted);
+});
+
+$("#sortAff").on("click", function () {
+    if (tableData.length === 0) return;
+
+    const sorted = [...tableData].sort((a, b) =>
+        (a.affiliation || "").localeCompare(b.affiliation || "")
+    );
+
+    renderTable(sorted);
+});
+</script>
+
+</body>
+</html>
